@@ -71,12 +71,15 @@ test('going back from a post restores the scroll position', async ({ page }) => 
 	await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
 });
 
-test('an unknown address shows the 404 page', async ({ page }) => {
+test('an unknown address shows the 404 page', async ({ page, request }) => {
 	const response = await page.goto('/posts/nothing-here');
 	expect(response?.status()).toBe(404);
 	await expect(page.getByRole('heading')).toHaveText('Page not found');
 
-	// What Cloudflare Pages serves for unknown addresses.
+	// What the host serves for unknown addresses, however deep they are.
+	const html = await (await request.get('/404')).text();
+	expect(html).toContain('href="/_app/');
+	expect(html).not.toMatch(/(href|src)="\.{1,2}\//);
 	await page.goto('/404');
 	await expect(page.getByRole('link', { name: 'All writing' })).toBeVisible();
 });

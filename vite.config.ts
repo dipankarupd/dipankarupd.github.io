@@ -27,6 +27,8 @@ export default defineConfig({
 			adapter: adapter({ pages: outDir, assets: outDir }),
 			outDir: process.env.SITE_ROOT ? path.join(siteRoot, '.svelte-kit') : '.svelte-kit',
 			files: { assets: path.join(siteRoot, 'static') },
+			// 404.html is served at any address, at any depth, so its links must start at the root.
+			paths: { relative: false },
 			version: { pollInterval: 0 },
 			prerender: {
 				// Before the first post (or after deleting the last one) there is no post page to build.
