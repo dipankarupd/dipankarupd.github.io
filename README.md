@@ -15,15 +15,10 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-## Before going live
+## Changing the profile
 
-Done: the profile links, the photo, the repository and the address. Still to check:
-
-- [ ] `content/site.json`
-  - [ ] `name` and `tagline`. `fullName` is used for Google Scholar's citation tags
-  - [ ] `license`: one line such as `"CC BY 4.0"`, or empty for none
-- [ ] The sample posts: empty the `items` list in `content/posts.json` and delete the files in
-      `static/pdfs/`
+The name, tagline, links and license line are in `content/site.json`. `fullName` is used for Google
+Scholar's citation tags. An empty link (`""`) hides its icon.
 
 To change the photo, replace `static/img/profile.jpg` with a square one of at least 400×400. After
 changing the name or tagline, also update the picture shown when a page is shared: run
@@ -77,14 +72,11 @@ first and add the entry second.
 
 ## Hosting on GitHub Pages
 
-The site is made for `https://dipankarupd.github.io`.
+The site is at <https://dipankarupd.github.io>.
 
-1. On GitHub, create a **public** repository named exactly `dipankarupd.github.io`, without a README.
-   Free accounts can only use GitHub Pages with public repositories, so the code and everything in
-   `content/` is visible to everyone.
-2. In the repository, go to Settings → Pages and set Source to **GitHub Actions**.
-3. Push this folder to the `main` branch. `.github/workflows/deploy.yml` builds and publishes the site
-   for every commit on `main`, including the ones made by `/admin`. Progress is under Actions.
+`.github/workflows/deploy.yml` builds and publishes it for every commit on `main`, including the ones
+made by `/admin`. Progress is under Actions on GitHub. The repository has to stay public, because free
+accounts cannot use GitHub Pages with private ones.
 
 To use your own domain later, enter it under Settings → Pages → Custom domain, follow GitHub's
 instructions for the DNS records, and change `siteUrl` in `content/site.json`.
