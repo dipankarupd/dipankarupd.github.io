@@ -1,0 +1,101 @@
+/* Shared by the admin forms. Plain on purpose. */
+.admin {
+	--danger: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+	.admin {
+		--danger: #ff8a80;
+	}
+}
+
+.admin :is(input, textarea, button) {
+	font: inherit;
+	color: inherit;
+}
+
+.admin :is(input:not([type='file']), textarea) {
+	display: block;
+	width: 100%;
+	min-height: 44px;
+	margin-top: var(--space-1);
+	padding: 8px var(--space-3);
+	border: 1px solid var(--text-muted);
+	border-radius: var(--radius);
+	background: var(--bg);
+}
+
+.admin textarea {
+	resize: vertical;
+}
+
+.admin button {
+	min-height: 44px;
+	padding: 8px var(--space-4);
+	border: 1px solid var(--text-muted);
+	border-radius: var(--radius);
+	background: var(--bg);
+	cursor: pointer;
+}
+
+.admin button.primary {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--bg);
+	font-weight: 600;
+}
+
+.admin :disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.admin form {
+	display: grid;
+	gap: var(--space-4);
+}
+
+.admin label {
+	display: block;
+	font-weight: 600;
+}
+
+.admin label :is(input, textarea) {
+	font-weight: 400;
+}
+
+.admin .hint {
+	color: var(--text-secondary);
+	font-size: var(--fs-meta);
+	font-weight: 400;
+}
+
+.admin .error {
+	color: var(--danger);
+}
+
+.admin .field-error {
+	margin-top: var(--space-1);
+	color: var(--danger);
+	font-size: var(--fs-meta);
+}
+
+.admin .panel {
+	margin-top: var(--space-4);
+	padding: var(--space-3) var(--space-4);
+	border: 1px solid currentColor;
+	border-radius: var(--radius);
+	overflow-wrap: anywhere;
+}
+
+.admin .preview {
+	padding-inline: var(--space-4);
+	border: 1px dashed var(--text-muted);
+	border-radius: var(--radius);
+}
+
+.admin .buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}

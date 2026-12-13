@@ -1,0 +1,89 @@
+/*
+ * The .textLayer rules from pdfjs-dist/web/pdf_viewer.css, version 5.5.207.
+ *
+ * Only the rules this site uses are copied, because the full file is about 230 KB. After a
+ * pdf.js upgrade, compare them with the new file and run the end-to-end tests, which check that
+ * the text still lines up with the page.
+ *
+ * Changes from the original: prefixed duplicates removed, search highlighting left out, and the
+ * selection color uses the site's accent.
+ */
+.textLayer {
+	color-scheme: only light;
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: clip;
+	line-height: 1;
+	text-align: initial;
+	-webkit-text-size-adjust: none;
+	text-size-adjust: none;
+	forced-color-adjust: none;
+	transform-origin: 0 0;
+	caret-color: CanvasText;
+
+	--min-font-size: 1;
+	--text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+	--min-font-size-inv: calc(1 / var(--min-font-size));
+	/* pdf.js rounds the layer down to a multiple of this. A tiny step keeps it on the page's edge. */
+	--scale-round-x: 0.01px;
+	--scale-round-y: 0.01px;
+}
+
+.textLayer[data-main-rotation='90'] {
+	transform: rotate(90deg) translateY(-100%);
+}
+
+.textLayer[data-main-rotation='180'] {
+	transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.textLayer[data-main-rotation='270'] {
+	transform: rotate(270deg) translateX(-100%);
+}
+
+.textLayer :is(span, br) {
+	position: absolute;
+	color: transparent;
+	white-space: pre;
+	cursor: text;
+	transform-origin: 0% 0%;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+	z-index: 1;
+
+	--font-height: 0;
+	font-size: calc(var(--text-scale-factor) * var(--font-height));
+
+	--scale-x: 1;
+	--rotate: 0deg;
+	transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+	display: contents;
+}
+
+.textLayer ::selection {
+	background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.textLayer br::selection {
+	background: transparent;
+}
+
+.textLayer .endOfContent {
+	display: block;
+	position: absolute;
+	inset: 100% 0 0;
+	z-index: 0;
+	cursor: default;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.textLayer.selecting .endOfContent {
+	top: 0;
+}

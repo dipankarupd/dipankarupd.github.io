@@ -1,0 +1,12 @@
+package-lock.json
+.svelte-kit
+build
+.test-site
+.test-site-empty
+test-results
+playwright-report
+static
+# Written by the admin page, which controls its own formatting
+content/posts.json
+# The architect's spec is kept exactly as delivered
+cryptography-blog-spec.md

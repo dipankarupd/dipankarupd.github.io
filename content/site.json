@@ -1,0 +1,20 @@
+{
+	"name": "Dipankar",
+	"fullName": "Dipankar Raj Upadhyaya",
+	"tagline": "Notes on cryptography: papers, ideas and things I'm learning",
+	"photo": "/img/profile.jpg",
+	"siteUrl": "https://dipankarupd.github.io",
+	"links": {
+		"scholar": "https://scholar.google.com/citations?user=H9Zx3y8AAAAJ&hl=en",
+		"linkedin": "https://www.linkedin.com/in/dipankar-upadhyaya-26618b238/",
+		"github": "https://github.com/dipankarupd"
+	},
+	"footer": "Made with love by Dipankar",
+	"showRssLink": true,
+	"license": "",
+	"repo": {
+		"owner": "dipankarupd",
+		"name": "dipankarupd.github.io",
+		"branch": "main"
+	}
+}
