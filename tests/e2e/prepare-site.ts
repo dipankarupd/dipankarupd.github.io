@@ -54,7 +54,6 @@ const posts = {
 };
 const site = {
 	name: 'Test Author',
-	fullName: 'Test Q. Author',
 	tagline: 'A site for tests',
 	photo: '/img/profile.jpg',
 	siteUrl: 'https://test.example',
@@ -64,7 +63,6 @@ const site = {
 		github: 'https://github.com/test'
 	},
 	footer: 'Made with love by Test',
-	showRssLink: true,
 	repo: { owner: 'test-owner', name: 'test-repo', branch: 'main' }
 };
 writeFileSync(path.join(root, 'content/posts.json'), JSON.stringify(posts));

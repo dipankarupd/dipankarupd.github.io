@@ -14,7 +14,7 @@ test('post pages describe themselves in plain HTML', async ({ request }) => {
 		`<meta property="og:image" content="${site}/img/og.png"`,
 		'<meta property="article:published_time" content="2026-01-10"',
 		`<meta name="citation_title" content="${escaped}"`,
-		'<meta name="citation_author" content="Test Q. Author"',
+		'<meta name="citation_author" content="Test Author"',
 		'<meta name="citation_publication_date" content="2026/01/10"'
 	]) {
 		expect(html).toContain(tag);
@@ -37,7 +37,7 @@ test('the home page identifies the author', async ({ request }) => {
 	const [, jsonLd] = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)!;
 	expect(JSON.parse(jsonLd!)).toMatchObject({
 		'@type': 'Person',
-		name: 'Test Q. Author',
+		name: 'Test Author',
 		sameAs: ['https://scholar.google.com/citations?user=test', 'https://github.com/test']
 	});
 	expect(html).toContain('type="application/rss+xml"');

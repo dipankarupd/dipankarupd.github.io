@@ -1,6 +1,5 @@
 {
-	"name": "Dipankar",
-	"fullName": "Dipankar Raj Upadhyaya",
+	"name": "Dipankar Raj Upadhyaya",
 	"tagline": "Notes on cryptography: papers, ideas and things I'm learning",
 	"photo": "/img/profile.jpg",
 	"siteUrl": "https://dipankarupd.github.io",
@@ -10,7 +9,6 @@
 		"github": "https://github.com/dipankarupd"
 	},
 	"footer": "Made with love by Dipankar",
-	"showRssLink": true,
 	"license": "",
 	"repo": {
 		"owner": "dipankarupd",

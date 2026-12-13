@@ -17,8 +17,7 @@ npm run dev        # http://localhost:5173
 
 ## Changing the profile
 
-The name, tagline, links and license line are in `content/site.json`. `fullName` is used for Google
-Scholar's citation tags. An empty link (`""`) hides its icon.
+The name, tagline, links and license line are in `content/site.json`. An empty link (`""`) hides its icon.
 
 To change the photo, replace `static/img/profile.jpg` with a square one of at least 400×400. After
 changing the name or tagline, also update the picture shown when a page is shared: run
@@ -116,12 +115,14 @@ published. They use a fake GitHub and never contact the real one.
   ([GHSA-hq66-cqwq-w95j](https://github.com/advisories/GHSA-hq66-cqwq-w95j)). To upgrade, go to
   6.2.108 or newer, compare `src/lib/components/pdf-text-layer.css` with the new version's rules, and
   run the browser tests.
-- **The home page sends no JavaScript.** SvelteKit's own code is larger than the 30 KB budget, and
-  nothing on that page needs it.
+- **Light and dark mode are chosen with a button,** and light is the default. The system setting is
+  not used. `static/theme.js` does this.
+- **The home page loads no JavaScript except `theme.js`.** SvelteKit's own code is larger than the
+  30 KB budget, and nothing else on that page needs it.
 - **The CSP is split in two.** `default-src` and `script-src` are in each page's `<meta>` tag, because
   they contain hashes that differ between pages. `static/_headers` has the rest. Adding `script-src`
   or `default-src` to the header would stop the PDF reader from working.
 - **Connecting on the admin page also stores an empty, unused blob** in the repository. GitHub can
   report that the _person_ may write even when the _token_ may not, and this is how the page tells.
 - **`robots.txt` is generated**, so that it always uses the address in `site.json`.
-- **`site.json` has extra fields:** `fullName`, `showRssLink`, `license` and `repo`.
+- **`site.json` has extra fields:** `license` and `repo`.

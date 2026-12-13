@@ -7,7 +7,6 @@
 	let { data } = $props();
 	const site = $derived(data.site);
 	const post = $derived(data.post);
-	const author = $derived(site.fullName || site.name);
 	const url = $derived(`${site.siteUrl}/posts/${post.slug}`);
 	const pdfUrl = $derived(site.siteUrl + post.pdf);
 </script>
@@ -21,7 +20,7 @@
 	jsonLd={{
 		'@type': 'ScholarlyArticle',
 		headline: post.title,
-		author: { '@type': 'Person', name: author, url: `${site.siteUrl}/` },
+		author: { '@type': 'Person', name: site.name, url: `${site.siteUrl}/` },
 		datePublished: post.date,
 		dateModified: post.updated ?? post.date,
 		abstract: post.gist,
@@ -33,7 +32,7 @@
 <svelte:head>
 	<!-- Read by Google Scholar. -->
 	<meta name="citation_title" content={post.title} />
-	<meta name="citation_author" content={author} />
+	<meta name="citation_author" content={site.name} />
 	<meta name="citation_publication_date" content={post.date.replaceAll('-', '/')} />
 	<meta name="citation_pdf_url" content={pdfUrl} />
 </svelte:head>

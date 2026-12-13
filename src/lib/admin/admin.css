@@ -3,10 +3,8 @@
 	--danger: #b3261e;
 }
 
-@media (prefers-color-scheme: dark) {
-	.admin {
-		--danger: #ff8a80;
-	}
+[data-theme='dark'] .admin {
+	--danger: #ff8a80;
 }
 
 .admin :is(input, textarea, button) {

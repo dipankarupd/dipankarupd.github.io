@@ -132,7 +132,8 @@
 	main {
 		max-width: var(--col);
 		margin-inline: auto;
-		padding: var(--space-6) var(--space-5) var(--space-8);
+		/* The top leaves room for the theme button. */
+		padding: var(--space-8) var(--space-5);
 	}
 
 	.bar {

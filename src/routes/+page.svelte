@@ -14,7 +14,7 @@
 	path="/"
 	jsonLd={{
 		'@type': 'Person',
-		name: site.fullName || site.name,
+		name: site.name,
 		description: site.tagline,
 		url: `${site.siteUrl}/`,
 		sameAs: Object.values(site.links).filter(Boolean)

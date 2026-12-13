@@ -2,7 +2,7 @@
 	import type { Site } from '#lib/schema.ts';
 	import Icon from './icons/Icon.svelte';
 
-	let { site }: { site: Pick<Site, 'footer' | 'showRssLink' | 'license'> } = $props();
+	let { site }: { site: Pick<Site, 'footer' | 'license'> } = $props();
 
 	// The word "love" in the footer text is drawn as a heart.
 	const parts = $derived(site.footer.split(/\blove\b/));
@@ -15,10 +15,6 @@
 					size={12}
 					label="love"
 				/>{/if}{part}{/each}
-		{#if site.showRssLink}
-			<span aria-hidden="true">·</span>
-			<a href="/rss.xml" data-sveltekit-reload>RSS</a>
-		{/if}
 	</p>
 	{#if site.license}
 		<p>{site.license}</p>
@@ -35,19 +31,5 @@
 
 	footer :global(svg) {
 		vertical-align: -1px;
-	}
-
-	a {
-		display: inline-block;
-		/* A large tap target without changing how the line looks. */
-		margin: -12px -10px;
-		padding: 12px 10px;
-		color: inherit;
-		text-decoration: none;
-	}
-
-	a:hover {
-		color: var(--text);
-		text-decoration: underline;
 	}
 </style>

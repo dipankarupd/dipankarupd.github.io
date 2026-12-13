@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('shows the profile, and only the links that are set', async ({ page }) => {
 	await page.goto('/');
@@ -8,7 +8,7 @@ test('shows the profile, and only the links that are set', async ({ page }) => {
 	const links = page.locator('header').getByRole('link');
 	await expect(links).toHaveText([/^\s*Scholar/, /^\s*GitHub/]);
 	await expect(links.first()).toHaveAttribute('rel', 'noopener me');
-	await expect(page.getByRole('contentinfo')).toContainText('by Test');
+	await expect(page.getByRole('contentinfo')).toHaveText(/^\s*Made with\s+by Test\s*$/);
 	await expect(page.getByRole('img', { name: 'love' })).toBeVisible();
 });
 
@@ -49,14 +49,14 @@ test('"PDF" and "Paper" open in new tabs', async ({ page, context }) => {
 	await expect(noPaper.getByRole('link', { name: /^Paper/ })).toHaveCount(0);
 });
 
-test('loads no scripts, so no pdf.js either', async ({ page }) => {
+test('loads no script except for the theme button, so no pdf.js either', async ({ page }) => {
 	const scripts: string[] = [];
 	page.on('request', (request) => {
 		if (request.resourceType() === 'script' || /pdf/.test(request.url()))
 			scripts.push(request.url());
 	});
 	await page.goto('/', { waitUntil: 'networkidle' });
-	expect(scripts).toEqual([]);
+	expect(scripts).toEqual(['http://localhost:4174/theme.js']);
 });
 
 test('going back from a post restores the scroll position', async ({ page }) => {
@@ -114,18 +114,42 @@ test.describe('on a phone', () => {
 	});
 });
 
-for (const path of ['/', '/posts/five-pages']) {
-	test(`dark mode on ${path}`, async ({ page }, testInfo) => {
+test.describe('light and dark mode', () => {
+	const background = (page: Page) => page.locator('body');
+	const light = 'rgb(255, 255, 255)';
+	const dark = 'rgb(18, 18, 18)';
+	const toggle = (page: Page) =>
+		page.getByRole('button', { name: 'Switch between light and dark mode' });
+
+	test('starts light, even if the system is dark', async ({ page }) => {
 		await page.emulateMedia({ colorScheme: 'dark' });
-		await page.goto(path);
-		await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(18, 18, 18)');
-		if (path !== '/') {
-			await expect(page.locator('.page canvas').first()).toBeVisible();
-			await expect(page.locator('.page').first()).toHaveCSS(
-				'background-color',
-				'rgb(255, 255, 255)'
-			);
+		for (const path of ['/', '/posts/five-pages', '/admin', '/404']) {
+			await page.goto(path);
+			await expect(toggle(page)).toBeVisible();
+			await expect(background(page)).toHaveCSS('background-color', light);
 		}
-		await testInfo.attach('dark', { body: await page.screenshot(), contentType: 'image/png' });
 	});
-}
+
+	test('the choice applies to every page and can be undone', async ({ page }) => {
+		await page.goto('/');
+		await toggle(page).click();
+		await expect(background(page)).toHaveCSS('background-color', dark);
+
+		await page.getByRole('link', { name: 'Five pages', exact: true }).click();
+		await expect(page.locator('.page canvas').first()).toBeVisible();
+		await expect(background(page)).toHaveCSS('background-color', dark);
+		await expect(page.locator('.page').first()).toHaveCSS('background-color', light);
+
+		await toggle(page).click();
+		await expect(background(page)).toHaveCSS('background-color', light);
+		await page.goBack();
+		await expect(background(page)).toHaveCSS('background-color', light);
+	});
+
+	test('is dark before anything is drawn', async ({ page }) => {
+		await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+		await page.goto('/', { waitUntil: 'commit' });
+		await page.waitForFunction(() => document.body);
+		expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
+	});
+});

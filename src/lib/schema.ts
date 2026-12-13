@@ -72,14 +72,11 @@ const optionalLink = z.union([z.literal(''), httpsUrl]).optional();
 
 export const siteSchema = z.strictObject({
 	name: requiredText(80),
-	/** Full name for citation metadata. Falls back to `name`. */
-	fullName: z.string().optional(),
 	tagline: requiredText(200),
 	photo: z.string().regex(/^\/img\/[A-Za-z0-9._-]+$/, 'must be a file in /img/'),
 	siteUrl: httpsUrl.refine((url) => !url.endsWith('/'), 'must not end with a slash'),
 	links: z.strictObject({ scholar: optionalLink, linkedin: optionalLink, github: optionalLink }),
 	footer: requiredText(120),
-	showRssLink: z.boolean().default(true),
 	/** One line such as "CC BY 4.0", shown in the footer and the RSS feed. */
 	license: z.string().optional(),
 	/** The GitHub repository that the admin page publishes to. */

@@ -10,7 +10,9 @@ beforeAll(() => {
 	rmSync(root, { recursive: true, force: true });
 	mkdirSync(path.join(root, 'content'), { recursive: true });
 	cpSync('static/img', path.join(root, 'static/img'), { recursive: true });
-	cpSync('static/favicon.svg', path.join(root, 'static/favicon.svg'));
+	for (const file of ['favicon.svg', 'theme.js']) {
+		cpSync(path.join('static', file), path.join(root, 'static', file));
+	}
 	cpSync('content/site.json', path.join(root, 'content/site.json'));
 	writeFileSync(path.join(root, 'content/posts.json'), '{ "version": 1, "items": [] }');
 });
