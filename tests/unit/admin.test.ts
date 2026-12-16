@@ -11,8 +11,10 @@ import {
 	parseTags,
 	pdfPath,
 	sha256Hex,
+	plainLetters,
 	slugify,
 	today,
+	trimAtSentence,
 	trimAtWord
 } from '../../src/lib/admin/text.ts';
 import type { Post, PostsFile } from '../../src/lib/schema.ts';
@@ -22,6 +24,7 @@ describe('text helpers', () => {
 		['Reading the ML-KEM standard', 'reading-the-ml-kem-standard'],
 		["What I'm learning", 'what-im-learning'],
 		['  Gödel & Erdős: 2 proofs!  ', 'godel-erdos-2-proofs'],
+		['Why 𝑝 = 2𝑞 + 1?', 'why-p-equals-2q-plus-1'],
 		['क्रिप्टो', '']
 	])('makes a slug from %j', (text, slug) => expect(slugify(text)).toBe(slug));
 
@@ -36,6 +39,23 @@ describe('text helpers', () => {
 		expect(trimAtWord('one two three', 12)).toBe('one two…');
 		expect(trimAtWord('one two, three', 10)).toBe('one two…');
 		expect(trimAtWord('a'.repeat(20), 10)).toHaveLength(10);
+	});
+
+	it('trims at the end of a sentence when that leaves enough', () => {
+		expect(trimAtSentence('One is here. Two is here. Three is cut.', 30)).toBe(
+			'One is here. Two is here.'
+		);
+		expect(trimAtSentence('Ok. This sentence is far too long to keep.', 30)).toBe(
+			'Ok. This sentence is far too…'
+		);
+		expect(trimAtSentence('Version 1.5 of e.g. this thing goes on and on.', 30)).toMatch(/…$/);
+		expect(trimAtSentence('Short. Enough.', 30)).toBe('Short. Enough.');
+	});
+
+	it('replaces the letters that PDFs use for formulas', () => {
+		expect(plainLetters('a 𝑝 = 2𝑞 + 1 ﬁeld over ℤ, ℎ², é')).toBe(
+			'a p = 2q + 1 field over ℤ, h², é'
+		);
 	});
 
 	it('parses tags', () => {
@@ -111,7 +131,7 @@ describe('suggestions from a PDF', () => {
 		const gist = suggestGist(items);
 		expect(gist.startsWith('This paragraph is longer')).toBe(true);
 		expect(gist.length).toBeLessThanOrEqual(300);
-		expect(gist.endsWith('…')).toBe(true);
+		expect(gist.endsWith('used as a gist.')).toBe(true);
 	});
 
 	it('keeps subscripts on their line', () => {

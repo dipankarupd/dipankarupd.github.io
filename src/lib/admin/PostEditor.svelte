@@ -94,7 +94,7 @@
 	}
 </script>
 
-<form onsubmit={submit} novalidate>
+<form onsubmit={submit} novalidate autocomplete="off">
 	<div>
 		<PdfPicker label={original ? 'Replace PDF (optional)' : 'PDF *'} onpick={pick} />
 		{#if shown.pdf}<p class="field-error">{shown.pdf}</p>{/if}

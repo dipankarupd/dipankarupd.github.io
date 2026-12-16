@@ -1,6 +1,6 @@
 /** Guesses a title and a gist from the text of a PDF's first page. The owner edits both. */
 import { MAX_GIST, MAX_TITLE } from '../schema.ts';
-import { trimAtWord } from './text.ts';
+import { plainLetters, trimAtSentence, trimAtWord } from './text.ts';
 
 /** The parts of a pdf.js text item used here. */
 export interface TextItem {
@@ -41,7 +41,11 @@ export function toLines(items: readonly TextItem[]): Line[] {
 			lines.push({ text: item.str, y, size, end: x + item.width });
 		}
 	}
-	return lines.map(({ text, y, size }) => ({ text: text.replace(/\s+/g, ' ').trim(), y, size }));
+	return lines.map(({ text, y, size }) => ({
+		text: plainLetters(text).replace(/\s+/g, ' ').trim(),
+		y,
+		size
+	}));
 }
 
 /** Groups lines into paragraphs: a new one starts at a larger gap or a different text size. */
@@ -74,7 +78,7 @@ function join(text: string, next: string): string {
 }
 
 export function suggestTitle(metadataTitle: unknown, items: readonly TextItem[]): string {
-	const fromMetadata = typeof metadataTitle === 'string' ? metadataTitle.trim() : '';
+	const fromMetadata = typeof metadataTitle === 'string' ? plainLetters(metadataTitle).trim() : '';
 	if (fromMetadata && !/^untitled$/i.test(fromMetadata)) {
 		return trimAtWord(fromMetadata, MAX_TITLE);
 	}
@@ -106,8 +110,8 @@ export function suggestGist(items: readonly TextItem[]): string {
 		const end = following.findIndex((line) => AFTER_ABSTRACT.test(line.text));
 		const body = end === -1 ? following : following.slice(0, end);
 		const abstract = toParagraphs(rest ? [{ ...first, text: rest }, ...body] : body)[0];
-		if (abstract) return trimAtWord(abstract, MAX_GIST);
+		if (abstract) return trimAtSentence(abstract, MAX_GIST);
 	}
 	const paragraph = toParagraphs(lines).find((text) => text.length > 100);
-	return paragraph ? trimAtWord(paragraph, MAX_GIST) : '';
+	return paragraph ? trimAtSentence(paragraph, MAX_GIST) : '';
 }

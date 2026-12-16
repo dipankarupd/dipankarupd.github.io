@@ -7,6 +7,8 @@ export function slugify(text: string, maxLength = 80): string {
 		.replace(/\p{M}/gu, '') // accents
 		.toLowerCase()
 		.replace(/['’]/g, '')
+		.replace(/=/g, ' equals ')
+		.replace(/\+/g, ' plus ')
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '');
 	if (slug.length <= maxLength) return slug;
@@ -23,6 +25,27 @@ export function trimAtWord(text: string, maxLength: number): string {
 	const lastSpace = cut.lastIndexOf(' ');
 	const kept = lastSpace > 0 ? cut.slice(0, lastSpace) : cut.slice(0, maxLength - 1);
 	return kept.replace(/[\s,;:.–—-]+$/, '') + '…';
+}
+
+/** Shortens text to whole sentences if they say enough, and otherwise to whole words. */
+export function trimAtSentence(text: string, maxLength: number): string {
+	const clean = text.replace(/\s+/g, ' ').trim();
+	if (clean.length <= maxLength) return clean;
+	const ends = [...clean.matchAll(/[.!?]["'”’)]*(?= \p{Lu})/gu)]
+		.map((match) => match.index + match[0].length)
+		.filter((end) => end <= maxLength);
+	const end = ends.at(-1) ?? 0;
+	return end >= maxLength / 3 ? clean.slice(0, end) : trimAtWord(clean, maxLength);
+}
+
+/**
+ * Replaces the special letters that PDFs use for formulas and ligatures (𝑝, ﬁ) with ordinary
+ * ones, because many devices and screen readers cannot handle them.
+ */
+export function plainLetters(text: string): string {
+	return text.replace(/[\u{1D400}-\u{1D7FF}\u{FB00}-\u{FB06}\u{210E}]/gu, (letter) =>
+		letter.normalize('NFKC')
+	);
 }
 
 /** `post-quantum, lattices` → `['post-quantum', 'lattices']` */
