@@ -5,6 +5,7 @@
 	import ConnectForm from '#lib/admin/ConnectForm.svelte';
 	import ManageList from '#lib/admin/ManageList.svelte';
 	import PostEditor from '#lib/admin/PostEditor.svelte';
+	import { waitUntilLive } from '#lib/admin/wait-until-live.ts';
 	import type { PostsFile } from '#lib/schema.ts';
 	import '#lib/admin/admin.css';
 
@@ -21,6 +22,8 @@
 
 	let progress = $state<Progress>();
 	let result = $state<{ ok: boolean; text: string; url?: string }>();
+	/** Stops watching for the previous change when there is a newer one. */
+	let watching: AbortController | undefined;
 	/** Changing this replaces the form with an empty one after a publish. */
 	let formVersion = $state(0);
 
@@ -53,22 +56,20 @@
 
 	function forgetToken() {
 		sessionStorage.removeItem(TOKEN_KEY);
+		watching?.abort();
 		github = undefined;
 		posts = undefined;
 		result = undefined;
 	}
 
 	/** Returns whether the change was published. */
-	async function publish(change: Change, done: { text: string; path?: string }) {
+	async function publish(change: Change, done: string, slug?: string) {
 		if (!github || progress) return false;
 		result = undefined;
 		try {
-			posts = await github.commit(change, (step) => (progress = step));
-			result = {
-				ok: true,
-				text: `${done.text} Live in about a minute.`,
-				url: done.path && data.site.siteUrl + done.path
-			};
+			const published = await github.commit(change, (step) => (progress = step));
+			posts = published.posts;
+			void showWhenLive(published.commit, done, slug);
 			return true;
 		} catch (error) {
 			result = { ok: false, text: (error as Error).message };
@@ -78,8 +79,27 @@
 		}
 	}
 
+	async function showWhenLive(commit: string, done: string, slug?: string) {
+		watching?.abort();
+		const { signal } = (watching = new AbortController());
+		const path = slug ? `/posts/${slug}` : undefined;
+		result = {
+			ok: true,
+			text: `${done} The site is being rebuilt, which takes a minute or two. This message changes when it is online.`
+		};
+		const live = await waitUntilLive(commit, path ? ['/', path] : ['/'], signal);
+		if (signal.aborted) return;
+		result = live
+			? { ok: true, text: `${done} It is online now.`, url: data.site.siteUrl + (path ?? '/') }
+			: {
+					ok: false,
+					text: `${done} But it is not online after five minutes. A red cross on this page means that the rebuild failed. Open it and choose "Re-run jobs".`,
+					url: `https://github.com/${repoName}/actions`
+				};
+	}
+
 	async function publishNew(change: Change, slug: string) {
-		if (await publish(change, { text: 'Published.', path: `/posts/${slug}` })) formVersion++;
+		if (await publish(change, 'Published.', slug)) formVersion++;
 	}
 </script>
 
@@ -121,8 +141,8 @@
 			<h2>Manage</h2>
 			<ManageList
 				posts={posts?.items ?? []}
-				onsave={(change) => publish(change, { text: 'Saved.' })}
-				ondelete={(change) => publish(change, { text: 'Deleted.' })}
+				onsave={(change, slug) => publish(change, 'Saved.', slug)}
+				ondelete={(change) => publish(change, 'Deleted.')}
 			/>
 		</fieldset>
 	{/if}

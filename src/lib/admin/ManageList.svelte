@@ -10,7 +10,7 @@
 		ondelete
 	}: {
 		posts: Post[];
-		onsave: (change: Change) => Promise<boolean>;
+		onsave: (change: Change, slug: string) => Promise<boolean>;
 		ondelete: (change: Change) => Promise<boolean>;
 	} = $props();
 
@@ -24,8 +24,8 @@
 
 	const close = () => (open = undefined);
 
-	async function save(change: Change) {
-		if (await onsave(change)) close();
+	async function save(change: Change, slug: string) {
+		if (await onsave(change, slug)) close();
 	}
 
 	async function remove(event: SubmitEvent, slug: string) {

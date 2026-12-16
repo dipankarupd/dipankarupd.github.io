@@ -29,7 +29,8 @@ export default defineConfig({
 			files: { assets: path.join(siteRoot, 'static') },
 			// 404.html is served at any address, at any depth, so its links must start at the root.
 			paths: { relative: false },
-			version: { pollInterval: 0 },
+			// The commit lets the admin page see when a change is online. See wait-until-live.ts.
+			version: { name: process.env.GITHUB_SHA ?? Date.now().toString(), pollInterval: 0 },
 			prerender: {
 				// Before the first post (or after deleting the last one) there is no post page to build.
 				handleUnseenRoutes: ({ routes, message }) => {

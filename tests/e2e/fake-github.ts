@@ -29,6 +29,10 @@ export class FakeGitHub {
 		this.#head = this.#commit(files);
 	}
 
+	get head(): string {
+		return this.#head;
+	}
+
 	get files(): Tree {
 		return this.#trees.get(this.#commits.get(this.#head)!.tree)!;
 	}

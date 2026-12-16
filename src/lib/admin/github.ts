@@ -55,8 +55,11 @@ export class GitHub {
 		}
 	}
 
-	/** Commits a change and returns the new posts.json. */
-	async commit(change: Change, onProgress: (step: Progress) => void): Promise<PostsFile> {
+	/** Commits a change and returns the new posts.json and the commit. */
+	async commit(
+		change: Change,
+		onProgress: (step: Progress) => void
+	): Promise<{ posts: PostsFile; commit: string }> {
 		try {
 			// Blobs are stored by content, so this one stays valid if the commit has to be retried.
 			let uploadSha: string | undefined;
@@ -77,7 +80,7 @@ export class GitHub {
 				if (remove) files.push({ path: remove, sha: null });
 
 				const commit = await this.#createCommit(base, change.message, files);
-				if (await this.#moveBranch(commit)) return posts;
+				if (await this.#moveBranch(commit)) return { posts, commit };
 				if (attempt === 2) {
 					throw new ChangeError(
 						'The site changed while you were publishing. Reload and try again.'

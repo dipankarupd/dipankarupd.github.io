@@ -24,10 +24,16 @@ const existing: Post = {
 };
 
 let github: FakeGitHub;
+/** Whether the website has been rebuilt from the newest commit. */
+let rebuilt: boolean;
 
 test.beforeEach(async ({ page }) => {
 	github = new FakeGitHub({ version: 1, items: [existing] });
 	await github.install(page);
+	rebuilt = true;
+	await page.route('**/_app/version.json?*', (route) =>
+		route.fulfill({ json: { version: rebuilt ? github.head : 'older' } })
+	);
 	await page.goto('/admin');
 });
 
@@ -119,7 +125,7 @@ test.describe('publishing a post', () => {
 		await expect(page.locator('.preview').first()).toContainText('My title');
 		await publish(page);
 
-		await expect(page.getByRole('status')).toContainText('Live in about a minute.');
+		await expect(page.getByRole('status')).toContainText('Published. It is online now.');
 		await expect(page.getByRole('status').getByRole('link')).toHaveAttribute(
 			'href',
 			'https://test.example/posts/my-title'
@@ -234,6 +240,40 @@ test.describe('when the site changes in the meantime', () => {
 		);
 		await expect(page.getByLabel('Title *')).toHaveValue('Mine');
 	});
+});
+
+test('says when a change is online, and refreshes the old copies', async ({ page }) => {
+	await page.clock.install();
+	rebuilt = false;
+	await connected(page);
+	await page.getByRole('button', { name: /^Edit ?: Existing post/ }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	const status = page.getByRole('status');
+	await expect(status).toContainText('Saved. The site is being rebuilt');
+	await page.clock.runFor(20_000);
+	await expect(status).not.toContainText('online now');
+
+	const refreshed: string[] = [];
+	page.on('request', (request) => refreshed.push(new URL(request.url()).pathname));
+	rebuilt = true;
+	await page.clock.runFor(6_000);
+	await expect(status).toContainText('Saved. It is online now.');
+	expect(refreshed).toEqual(expect.arrayContaining(['/', '/posts/existing']));
+});
+
+test('says so when a change does not come online', async ({ page }) => {
+	await page.clock.install();
+	rebuilt = false;
+	await connected(page);
+	await page.getByRole('button', { name: /^Edit ?: Existing post/ }).click();
+	await page.getByRole('button', { name: 'Save' }).click();
+	const status = page.getByRole('status');
+	await expect(status).toContainText('being rebuilt');
+	await expect(async () => {
+		await page.clock.runFor(30_000);
+		await expect(status).toContainText('not online after five minutes', { timeout: 100 });
+	}).toPass();
+	await expect(status.getByRole('link')).toHaveAttribute('href', /\/test-repo\/actions$/);
 });
 
 test.describe('managing', () => {

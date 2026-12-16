@@ -39,7 +39,7 @@ The admin page uses a GitHub token as its password.
 ### Publish from the admin page
 
 Go to `/admin` on the site and paste the token. Choose a PDF, check the suggested title and gist, and
-press Publish. The post is live about a minute later. You can also edit or delete posts there, and
+press Publish. The page tells you when the post is online, usually after a minute or two. You can also edit or delete posts there, and
 replace a PDF.
 
 Let the browser save the token when it offers to. It then fills it in the next time, like any
