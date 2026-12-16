@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,4 +34,12 @@ jobs:
         with:
           path: build
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # GitHub sometimes cannot find the upload right away. Without a second try, a newly published
+      # post would silently not appear.
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5

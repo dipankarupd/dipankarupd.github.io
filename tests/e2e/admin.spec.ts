@@ -55,7 +55,7 @@ test.describe('connecting', () => {
 		);
 		const name = page.locator('input[autocomplete=username]');
 		await expect(name).toHaveValue('test-owner/test-repo');
-		await expect(name).toHaveCSS('width', '1px');
+		await expect(name).toHaveCSS('clip-path', 'inset(50%)');
 	});
 
 	const refusal = "This token can't publish to the repository. Check its permissions.";
