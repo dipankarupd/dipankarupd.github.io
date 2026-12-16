@@ -1,4 +1,20 @@
 {
   "version": 1,
-  "items": []
+  "items": [
+    {
+      "slug": "safe-primes",
+      "title": "Why p = 2q + 1? Safe primes from the ground up",
+      "date": "2026-12-16",
+      "updated": null,
+      "gist": "Why do Diffie Hellman examples always use a prime of the form p = 2q + 1? The answer runs through Pohlig and Hellman's attack, a bit that leaks, and how to find such primes.",
+      "pdf": "/pdfs/safe-primes-7e5c0ac1.pdf",
+      "pdfBytes": 169116,
+      "pages": 6,
+      "paperUrl": null,
+      "tags": [
+        "number-theory",
+        "diffie-hellman"
+      ]
+    }
+  ]
 }
