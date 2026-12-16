@@ -48,6 +48,16 @@ const choosePdf = (page: Page, name: string) =>
 const publish = (page: Page) => page.getByRole('button', { name: 'Publish', exact: true }).click();
 
 test.describe('connecting', () => {
+	test('lets the browser save and fill in the token', async ({ page }) => {
+		await expect(page.getByLabel('GitHub token')).toHaveAttribute(
+			'autocomplete',
+			'current-password'
+		);
+		const name = page.locator('input[autocomplete=username]');
+		await expect(name).toHaveValue('test-owner/test-repo');
+		await expect(name).toHaveCSS('width', '1px');
+	});
+
 	const refusal = "This token can't publish to the repository. Check its permissions.";
 
 	test('refuses an invalid token', async ({ page }) => {

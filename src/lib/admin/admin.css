@@ -12,7 +12,7 @@
 	color: inherit;
 }
 
-.admin :is(input:not([type='file']), textarea) {
+.admin :is(input:not([type='file'], .visually-hidden), textarea) {
 	display: block;
 	width: 100%;
 	min-height: 44px;

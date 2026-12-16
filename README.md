@@ -34,7 +34,7 @@ The admin page uses a GitHub token as its password.
 2. Repository access: **Only select repositories**, and choose only this one.
 3. Permissions: **Contents: Read and write**. Leave everything else alone.
 4. Expiration: 90 days.
-5. Save the token in a password manager. Never put it in a file in this repository.
+5. Copy the token. Never put it in a file in this repository.
 
 ### Publish from the admin page
 
@@ -42,7 +42,8 @@ Go to `/admin` on the site and paste the token. Choose a PDF, check the suggeste
 press Publish. The post is live about a minute later. You can also edit or delete posts there, and
 replace a PDF.
 
-The token is kept only until you close the tab.
+Let the browser save the token when it offers to. It then fills it in the next time, like any
+password. The page itself forgets the token when you close the tab.
 
 ### Publish without the admin page
 
